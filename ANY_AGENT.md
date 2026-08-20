@@ -13,7 +13,7 @@ INPUT -> PROCESS -> OUTPUT -> GATE -> RECEIPT
 - **INPUT**: public http/https URL plus an audit profile.
 - **PROCESS**: read-only crawl/render/parse/performance/local/schema/content/GEO checks using bundled deterministic scripts and optional credentialed enrichments.
 - **OUTPUT**: one canonical JSON document conforming to `schemas/agent-audit.schema.json`.
-- **GATE**: `PASS`, `BLOCK`, or `PARTIAL`; missing credentials or unavailable enrichment must never be converted into guessed metrics.
+- **GATE**: only `PASS` or `BLOCK`. A run may separately carry `PARTIAL` as a completeness/status label, but `PARTIAL` is never a gate outcome. Missing credentials or unavailable enrichment must never be converted into guessed metrics.
 - **RECEIPT**: exact repo commit, commands, timestamps, tool failures, credential classes used, and artifact paths.
 
 ## Agent entry points
@@ -98,7 +98,7 @@ An orchestrator may split a full audit into independent packets such as:
 - SXO/conversion
 - backlinks/competitors
 
-Each packet returns findings in the same JSON finding contract. A separate verifier should reconcile conflicts, reject unsupported claims, and preserve `UNKNOWN` when evidence is insufficient.
+Each packet returns findings in the same JSON finding contract. A separate verifier should reconcile conflicts, reject unsupported claims, and preserve `UNKNOWN` when evidence is insufficient. The verifier's ICM gate decision is only `PASS` or `BLOCK`.
 
 ## Safety
 

@@ -116,10 +116,13 @@ def audit(url: str, out_path: str | None) -> int:
             "reason": doctor_err or "runtime setup required",
         })
 
+    # Keep these calls aligned with the existing scripts' real CLI contracts.
+    # Each structured-capable script is explicitly asked for JSON so agent
+    # callers never have to scrape human terminal output.
     steps = [
-        ("render", "render_page.py", [url, "--mode", "auto"]),
-        ("on_page", "parse_html.py", ["--url", url]),
-        ("sitemap", "sitemap_discovery.py", [url]),
+        ("render", "render_page.py", [url, "--mode", "auto", "--json"]),
+        ("on_page", "parse_html.py", [url, "--json"]),
+        ("sitemap", "sitemap_discovery.py", [url, "--json"]),
         ("pagespeed_mobile", "pagespeed_check.py", [url, "--strategy", "mobile", "--json"]),
         ("pagespeed_desktop", "pagespeed_check.py", [url, "--strategy", "desktop", "--json"]),
         ("drift_baseline", "drift_baseline.py", [url]),
